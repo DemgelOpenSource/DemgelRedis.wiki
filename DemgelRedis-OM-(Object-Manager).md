@@ -65,6 +65,7 @@ public class SomePoco : IRedisObject
     [RedisPrefix(Key = "listPrefix")]
     public virtual IList<RedisValue> SomeList { get; set; } = new IList<RedisValue>();
 }
+```
 
 This will create a list, how nice, currently for single values, a RedisValue is all that is supported, they are very versatile, and can hold many different base values. Also, a RedisPrefix and or RedisSuffix should be used to name the list in Redis, the Id from the main object will be use to correlate the list to this object. I am currently working on using different value base value types. One of the main advantages to lists are (and I know I just said you can only use RedisValue) I lied... You can also use other IRedisObjects. They still should have RedisPrefix and or Suffixes.
 
