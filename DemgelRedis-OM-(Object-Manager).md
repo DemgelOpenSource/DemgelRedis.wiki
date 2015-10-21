@@ -6,24 +6,15 @@ The first thing you need to know is the Interface 'IRedisObject' almost everythi
 
 ```c#
 public class SomePoco : IRedisObject
-{}
-```
-
-That class is now ready to be considered for saving.
-
-The next thing to consider is the prefix and suffix, these are going to help in create the unique key that is required for all RedisObjects (and even ILists) to be saved with conflict.
-
-These come in the form of Attribute `RedisPrefix` and `RedisSuffix` and they can be used on class or property levels, although are ignored on any property that is not an interface, I will explain why later.
-
-```c#
-[RedisPrefix(Key = "someprefix")]
-[RedisSuffix(Key = "somesuffix")]
-public class SomePoco : IRedisObject
 {
+    [RedisIdKey]
+    public string Id { get; set; }
+
+    public virtual string AString { get; set; }
 }
 ```
 
-Now we are getting somewhere, this will be saved to the redis database with a key similar to 'someprefix:123:somesuffix'. Well, now I bet you are asking where the 123 comes from. Well, actually it comes from many places, but you are required to set it on at least the first instance of the object when you save it, but even then not directly.
+That class is now ready to be considered for saving.
 
 ```c#
 RedisObjectManager manager = new RedisObjectManager() // This creates the manager object
@@ -34,21 +25,18 @@ public void AMethod()
 }
 ```
 
-That example assumes have already have a ConectionMultiplexer available, but lets explain this.
-The ID is a string, it has to be a string. Unfortunately that is a limitation for convenience this case. It
-represents the ID of this object and will be used to get this object from Redis. You can get this value from anywhere, such as after a user logs in and you get his unique user id from a database.
+That example assumes have already have a ConectionMultiplexer available.
 
-Now we are still missing one very important thing... Where does the ID get stored? Thats another Attribute
+In this case the Id is a string. Currently the initial object Id needs to be a string.
+
+It represents the ID of this object and will be used to get this object from Redis. You can get this value from anywhere, such as after a user logs in and you get his unique user id from a database.
+
+Now we are still missing one very important thing... Where does the ID get stored? That Attribute
 'RedisIdKey', put this on a Property to signify that it is the Key.
 
 ```c#
-public class SomePoco : IRedisObject
-{
     [RedisIdKey]
     public string Id { get; set; } // Notice how this value is NOT virtual, it cannot be virtual
-
-    public virtual string SomeValue { get; set; }
-}
 ```
 
 Ok, once the object is loaded, the ID will be populated with the Object Id, so you can get it later if you like. Now, you will notice the virtual property there, SomeValue, it needs to be virtual, that is how the system knows what values are saved. When you set SomeValue it is automatically saved to the RedisDatabase (and Backing database, but that is for another time)
@@ -62,12 +50,12 @@ You can add lists to the POCO as well
 public class SomePoco : IRedisObject
 {
     ...
-    [RedisPrefix(Key = "listPrefix")]
+
     public virtual IList<RedisValue> SomeList { get; set; } = new IList<RedisValue>();
 }
 ```
 
-This will create a list, how nice, currently for single values, a RedisValue is all that is supported, they are very versatile, and can hold many different base values. Also, a RedisPrefix and or RedisSuffix should be used to name the list in Redis, the Id from the main object will be use to correlate the list to this object. I am currently working on using different value base value types. One of the main advantages to lists are (and I know I just said you can only use RedisValue) I lied... You can also use other IRedisObjects. They still should have RedisPrefix and or Suffixes.
+This will create a list, how nice, currently for single values, a RedisValue is all that is supported, they are very versatile, and can hold many different base values. The Id from the main object will be use to correlate the list to this object. I am currently working on using different value base value types. One of the main advantages to lists are (and I know I just said you can only use RedisValue) I lied... You can also use other IRedisObjects.
 
 If you use IRedisObjects in a list, ids will be generated for you and a relational system is used to recall these items (the keys are held in the list on Redis, and the Objects are separate objects). Items in a RedisObject list can be shared with different lists in different objects. So for example, you could have a list of subscriptions that a member belongs to in their own lists, without duplicated the base object.
 
