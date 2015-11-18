@@ -8,7 +8,7 @@ The first thing you need to know is the Interface 'IRedisObject' almost everythi
 public class SomePoco : IRedisObject
 {
     [RedisIdKey]
-    public string Id { get; set; }
+    public virtual string Id { get; set; }
 
     public virtual string AString { get; set; }
 }
@@ -21,7 +21,11 @@ RedisObjectManager manager = new RedisObjectManager() // This creates the manage
 
 public void AMethod()
 {
+    // Will create a proxy with ID 123
     manager.RetrieveObjectProxy<SomePoco>("123", connection.GetDatabase());
+
+    // Will create a proxy with a generated ID
+    manager.RetrieveObjectProxy<SomePoco>(connection.GetDatabase());
 }
 ```
 
@@ -36,7 +40,7 @@ Now we are still missing one very important thing... Where does the ID get store
 
 ```c#
     [RedisIdKey]
-    public string Id { get; set; } // Notice how this value is NOT virtual, it cannot be virtual
+    public virtual string Id { get; set; }
 ```
 
 Ok, once the object is loaded, the ID will be populated with the Object Id, so you can get it later if you like. Now, you will notice the virtual property there, SomeValue, it needs to be virtual, that is how the system knows what values are saved. When you set SomeValue it is automatically saved to the RedisDatabase (and Backing database, but that is for another time)
@@ -66,6 +70,15 @@ AList.Add(new SomePoco()); // this would do it
 
 var value = new SomePoco { Name = "Fred" };
 AList.Add(value); // This also works
+
+// In objects that are somewhat more complicated (ones that contain additional Lists/Dictionary/Sets
+// You will need to create the proxy first, or add it to the main object before adding items to the collections
+AList.Add(value);
+value.BList.Add(anotherValue);
+// OR
+var value = manager.RetrieveObjectProxy(database.GetConnection());
+value.AList.Add(anotherValue);
+
 ```
 
 The Proxies for these objects are created quietly in the background for you, and their values are ***Automatically Saved*** for you.
@@ -74,7 +87,7 @@ Now, if you wanted to say, add a subscription reference to a members list
 
 ```c#
 var subscription = SubList[3]; // we are assume this list was already gathered from redis earlier
-MemeberSubList.Add(subscription); // Its added, the base object in redis will not be modified but the reference is added to the list.
+MemberSubList.Add(subscription); // Its added, the base object in redis will not be modified but the reference is added to the list.
 ```
 
 ### Dictionary
