@@ -59,7 +59,7 @@ public class SomePoco : IRedisObject
 }
 ```
 
-This will create a list, how nice, currently for single values, a RedisValue is all that is supported, they are very versatile, and can hold many different base values. The Id from the main object will be use to correlate the list to this object. I am currently working on using different value base value types. One of the main advantages to lists are (and I know I just said you can only use RedisValue) I lied... You can also use other IRedisObjects.
+This will create a list. The underlying List can be of any that implements IList. Currently Add, Set, and Remove methods are supported out of the box. The value of the list can be most base objects (ie, string, int, long) and other IRedisObjects (objects that implement IRedisObject).
 
 If you use IRedisObjects in a list, ids will be generated for you and a relational system is used to recall these items (the keys are held in the list on Redis, and the Objects are separate objects). Items in a RedisObject list can be shared with different lists in different objects. So for example, you could have a list of subscriptions that a member belongs to in their own lists, without duplicated the base object.
 
