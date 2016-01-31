@@ -1,6 +1,10 @@
 ## RedisIdKey
 
-``` [RedisIdKey] ```
+```[RedisIdKey]```
+
+This Attribute needs to be assigned to the ID field of a IRedisObject, this field will usually be a string value.
+
+CurrentStatus: currently the ID field needs to be either a string value, or GUID value.
 
 ## RedisSetOrderKey
 
@@ -10,11 +14,15 @@ Used on Objects that are going to stored in Redis Sorted Sets (ISet<object>). Ca
 
 ## RedisPrefix
 
+``` [RedisPrefix("string")] ```
+
 This Attribute should be avoided unless you really need to rename classes to avoid conflicts or renamed classes. This Attribute is to be placed on any class, or collection property. Normally classes and lists are named within a redis database by thier class names.
 
 ## RedisSuffix
 
-This Attribute should be avoided unless you really need to rename classes to avoid conflicts or renamed classes. This Attribute is to be placed on any class, or collection property. Normally classes and lists are named within a redis database by thier class names.
+``` [RedisSuffix("string")] ```
+
+This Attribute should be avoided unless you really need to rename classes to avoid conflicts or renamed classes. This Attribute is to be placed on any class, or collection property. Normally classes and lists are named within a redis database by their class names.
 
 ## RedisDeleteCascade
 
