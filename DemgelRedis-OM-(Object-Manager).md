@@ -92,3 +92,10 @@ MemberSubList.Add(subscription); // Its added, the base object in redis will not
 
 ### Dictionary
 Not supported yet, but will be very similar to Lists
+
+### Sets (Currently Sorted Sets)
+Sets are lists of unique objects. You can add/remove any item and it will be updated Automatically in the database (and Backing Database)
+
+``` example in the future ```
+
+Caveat: Currently ISet<T> is considered a shorted set, I will make this change in the near future to use ISortedSet<T> and you will need to use RedisSortedSet<T> as the object type. This will likely also change in the near future.
