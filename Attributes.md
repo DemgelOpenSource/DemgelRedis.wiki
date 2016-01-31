@@ -1,6 +1,6 @@
 ## RedisIdKey
 
-```[RedisIdKey]```
+``` [RedisIdKey] ```
 
 This Attribute needs to be assigned to the ID field of a IRedisObject, this field will usually be a string value.
 
